@@ -1,3 +1,5 @@
+from models import QuoteRequest
+from pricing import calculate_quote
 from fastapi import FastAPI, HTTPException
 import json
 
@@ -17,4 +19,17 @@ def get_product_by_id(id: int):
         raise HTTPException(status_code=404, detail="Product was not found")
     else:
         return product
-   
+@app.post("/orders/quote")
+def quote_order(request: QuoteRequest):
+    items = request.model_dump()["items"]
+    with open("products.json", "r") as file:
+        products = json.load(file)
+    result = {}
+    try:
+        result["total"]=calculate_quote(items,products)
+    except ValueError:
+        raise HTTPException(
+        status_code=404,
+        detail="Product was not found"
+        )
+    return result

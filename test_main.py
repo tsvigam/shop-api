@@ -22,3 +22,34 @@ def test_get_missing_product():
     response = client.get("products/5")
     assert response.status_code == 404
     assert response.json() == {"detail":"Product was not found"}
+def test_valid_quote():
+    body = {
+        "items": [
+            {"product_id": 2,"quantity": 3},
+            {"product_id": 4,"quantity": 2}
+        ]}
+    client=TestClient(app)
+    response = client.post("/orders/quote", json=body)
+    assert response.status_code == 200
+    assert response.json() == {"total": 23}
+
+def test_unknown_product_quote():
+    body = {
+        "items": [
+            {"product_id": 999,"quantity": 1},
+        ]}
+    client=TestClient(app)
+    response = client.post("/orders/quote", json=body)
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Product was not found"}
+    
+def test_Invalid_quantity_quote():
+    body = {
+        "items": [
+            {"product_id": 1,"quantity": 0},
+        ]}
+    client=TestClient(app)
+    response = client.post("/orders/quote", json=body)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["type"] == "greater_than"
+    
